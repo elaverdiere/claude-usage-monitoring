@@ -3,202 +3,269 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pacezy: your Claude usage, at a glance</title>
-<meta name="description" content="Pacezy shows your Claude subscription usage in the menu bar or the tray: your 7-day window, and whether you run ahead of an even pace. Mac, Linux, iPhone and iPad.">
+<title>Pacezy: will your Claude limit last the week?</title>
+<meta name="description" content="Pacezy shows in your menu bar how much of your weekly Claude limit you have used, and whether you are going too fast. Mac, Linux, iPhone and iPad.">
 <link rel="canonical" href="https://pacezy.net/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1729'/%3E%3Crect x='6' y='20' width='52' height='24' rx='12' fill='%2334c759'/%3E%3Crect x='12' y='26' width='26' height='12' rx='6' fill='white'/%3E%3Crect x='43' y='23' width='3' height='18' fill='%231f8f3d'/%3E%3C/svg%3E">
+<meta property="og:title" content="Pacezy: will your Claude limit last the week?">
 <style>
   :root {
-    --bg: #0f1115; --panel: #171a21; --line: #262b35; --text: #e8eaee; --muted: #9aa3b2;
-    --green: #34c759; --red: #ff453a; --gray: #8e8e93; --accent: #5b8cff; --code: #0b0d11;
+    --navy: #0e1729; --navy-2: #1b2740; --mist: #a9b6cc;
+    --green: #34c759; --green-deep: #1f8f3d; --red: #ff453a; --red-deep: #b3261e;
+    --bg: #eef2f7; --sheet: #fff; --ink: #0e1729; --soft: #4b5a73; --rule: #d3dbe7;
+    --good: #147a34; --bad: #b3261e; --button: #0e1729; --button-ink: #fff;
   }
-  @media (prefers-color-scheme: light) {
-    :root { --bg: #f6f7f9; --panel: #ffffff; --line: #e3e6ec; --text: #14171c; --muted: #5c6573; --code: #f0f2f5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #152036; --sheet: #1e2b45; --ink: #eef2f7; --soft: #b0bdd2; --rule: #34435f;
+      --good: #4cd873; --bad: #ff7b72; --button: #eef2f7; --button-ink: #0e1729; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 960px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 72px 0 40px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
-  h1 { font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1.1; margin: 0 0 16px; letter-spacing: -0.02em; }
-  .lead { color: var(--muted); font-size: 1.15rem; margin: 0 0 28px; }
-  .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 22px; border-radius: 12px;
-    font-weight: 600; text-decoration: none; border: 1px solid var(--line); color: var(--text); }
-  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .fine { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
-  /* Menu bar and panel mock-up, drawn like the app */
-  .mock { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-  .menubar { align-self: stretch; display: flex; align-items: center; gap: 16px; padding: 6px 12px;
-    border-radius: 10px; background: rgba(127,127,127,.18); font-size: .85rem; color: var(--muted); }
-  .pill { font-weight: 500; color: var(--green); background: rgba(127,127,127,.22); padding: 2px 10px; border-radius: 8px; }
-  .menubar .glyph { width: 14px; height: 14px; border-radius: 4px; background: currentColor; opacity: .5; }
-  .panel { align-self: stretch; display: flex; align-items: center; gap: 12px; padding: 12px 18px;
-    border: 2.5px solid var(--green); border-radius: 22px; background: var(--panel);
-    box-shadow: 0 20px 50px rgba(0,0,0,.25); font-variant-numeric: tabular-nums; }
-  .panel b { font-weight: 600; font-size: .9rem; white-space: nowrap; }
-  .track { position: relative; flex: 1; min-width: 60px; height: 8px; background: rgba(127,127,127,.22); border-radius: 4px; }
-  .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px;
-    background: linear-gradient(90deg, rgba(52,199,89,.75), var(--green)); }
-  .tick { position: absolute; top: -4px; width: 2px; height: 16px; border-radius: 1px; background: var(--text);
-    box-shadow: 0 0 0 1.5px var(--panel); }
-  .pct { color: var(--green); font-weight: 600; font-size: 1.1rem; }
-  .margin { color: var(--green); font-weight: 500; font-size: .9rem; }
-  .icons { display: flex; gap: 12px; color: var(--muted); }
-  .icons svg { width: 17px; height: 17px; }
-  section { padding: 40px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 1.4rem; margin: 0 0 8px; }
-  h3 { font-size: 1.05rem; margin: 0 0 10px; }
-  .intro { color: var(--muted); margin: 0 0 20px; }
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
-  .card p { margin: 0; color: var(--muted); }
-  /* Download buttons: the arch on top, the file name and size under it */
-  .dl { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 18px; margin: 0 0 10px;
-    border-radius: 12px; text-decoration: none; border: 1px solid var(--line); color: var(--text); min-width: 0; }
-  .dl.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .dl strong { font-size: 1rem; }
-  .dl small { font-size: .85rem; opacity: .85; overflow-wrap: anywhere; }
-  .dl:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  .row { display: flex; flex-wrap: wrap; gap: 0 12px; }
-  .row .dl { flex: 1 1 200px; }
-  pre { margin: 0 0 6px; padding: 12px 14px; background: var(--code); border: 1px solid var(--line); border-radius: 10px;
-    font: 14px/1.5 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .cmd { margin: 0 0 22px; }
-  .cmd h3 { margin-bottom: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: fixed; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { color: var(--muted); font-weight: 500; }
-  td code { font: 13px/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
-  .file { width: 34%; overflow-wrap: anywhere; }
-  .legend { display: flex; flex-wrap: wrap; gap: 22px; margin-top: 18px; color: var(--muted); }
-  .legend span { display: inline-flex; align-items: center; gap: 8px; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-  a { color: var(--accent); }
-  footer { padding: 32px 0 48px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
-  footer a { color: inherit; display: inline-block; padding: 4px 0; }
-  @media (max-width: 760px) {
-    header { grid-template-columns: 1fr; padding-top: 48px; gap: 32px; }
-    .grid, .two { grid-template-columns: 1fr; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 1.0625rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  h1, h2, h3, .brand, .number { font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  h1 { font-size: clamp(2.4rem, 6.6vw, 4.75rem); line-height: 1.02; letter-spacing: -.035em; font-weight: 800;
+    margin: 0 0 20px; max-width: 13ch; text-wrap: balance; }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); line-height: 1.15; letter-spacing: -.02em; margin: 0 0 12px; text-wrap: balance; }
+  h3 { font-size: 1.1rem; margin: 0 0 4px; }
+  p { margin: 0 0 16px; max-width: 62ch; }
+  a { color: inherit; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid #6aa3ff; outline-offset: 3px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  .soft { color: var(--soft); }
+
+  /* The top: the app's icon, life-size and working */
+  .top { background: var(--navy); color: #fff; padding-bottom: 64px; }
+  .nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 700; }
+  .mark { position: relative; width: 44px; height: 20px; border-radius: 99px; background: var(--green); }
+  .mark::before { content: ""; position: absolute; inset: 6px auto 6px 6px; width: 18px; border-radius: 99px; background: #fff; }
+  .mark::after { content: ""; position: absolute; inset: 4px auto 4px 29px; width: 2px; background: var(--green-deep); }
+  .nav a { display: inline-block; padding: 10px 0; }
+  .pitch { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px 56px; align-items: end; padding: 48px 0 44px; }
+  .pitch h1 { margin: 0; }
+  .pitch p { color: var(--mist); }
+  .get { display: inline-block; padding: 14px 26px; border-radius: 99px; background: #fff; color: var(--navy); font-weight: 650; text-decoration: none; }
+  .fine { font-size: .95rem; margin: 14px 0 0; }
+  .capsule { position: relative; height: clamp(88px, 14vw, 156px); border-radius: 99px; background: var(--green); transition: background .3s; }
+  .capsule .inner { position: absolute; inset: 24% clamp(20px, 4vw, 42px); }
+  .capsule .used { position: absolute; inset: 0 auto 0 0; min-width: 8px; border-radius: 99px; background: #fff; transition: width .3s; }
+  .capsule .even { position: absolute; top: -22%; bottom: -22%; width: 8px; margin-left: -4px; border-radius: 4px; background: var(--green-deep); transition: left .3s; }
+  .over .capsule { background: var(--red); }
+  .over .capsule .even { background: #7d1510; }
+  .key { margin: 14px 0 0; color: var(--mist); font-size: .95rem; }
+  .readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 22px; margin: 22px 0 26px; min-height: 5.4rem; }
+  .readout .number { font-size: clamp(2.6rem, 6vw, 4rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; color: var(--green); font-variant-numeric: tabular-nums; }
+  .over .readout .number { color: #ff7b72; }
+  .readout p { margin: 0; font-size: 1.2rem; flex: 1 1 320px; }
+  .dials { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 48px; }
+  .dials label { display: flex; justify-content: space-between; gap: 12px; }
+  .dials output { font-variant-numeric: tabular-nums; font-weight: 650; }
+  .dials input { display: block; width: 100%; height: 44px; margin: 0; accent-color: var(--green); }
+  .weeks { display: grid; grid-template-columns: repeat(3, 1fr); margin: 32px 0 0; border-top: 1px solid #34435f; }
+  .weeks button { display: flex; flex-direction: column; font: inherit; text-align: left; color: inherit; background: none; border: 0; border-top: 4px solid transparent;
+    margin-top: -1px; padding: 18px 24px 8px 0; cursor: pointer; }
+  .weeks button[aria-pressed="true"] { border-top-color: #fff; }
+  .weeks strong { display: block; font-size: 1.1rem; }
+  .weeks span { color: var(--mist); }
+  .weeks button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+
+  section { padding: 72px 0 0; }
+  /* The panel, drawn like the app */
+  .mac { display: grid; grid-template-columns: minmax(0, 420px) 1fr; gap: 32px 72px; align-items: center; }
+  .screen { font-size: .9375rem; }
+  .menubar { display: flex; justify-content: flex-end; align-items: center; gap: 18px; padding: 5px 16px; border-radius: 10px; background: var(--rule); margin-bottom: 8px; }
+  .pill { padding: 1px 10px; border-radius: 7px; background: var(--sheet); font-weight: 600; color: var(--good); font-variant-numeric: tabular-nums; }
+  .panel { padding: 16px 18px 12px; background: var(--sheet); border: 3px solid var(--green); border-radius: 22px; }
+  .line { display: flex; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; }
+  .line .soft:last-child { margin-left: auto; }
+  .line b.n { color: var(--good); font-size: 1.1rem; min-width: 3.2ch; }
+  .track { position: relative; flex: 1; height: 9px; border-radius: 5px; background: var(--rule); }
+  .track i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--green); }
+  .track u { position: absolute; top: -5px; width: 5px; margin-left: -2px; height: 19px; border-radius: 3px; background: var(--sheet); border: 1.5px solid var(--ink); }
+  .panel svg { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
+  .panel svg text { fill: var(--soft); font-size: 12px; }
+  .over .pill, .over .panel .live { color: var(--bad); }
+  .over .panel { border-color: var(--red); }
+  .over .track i.live-bar { background: var(--red); }
+  .second { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 14px; }
+  .notes { margin: 20px 0 0; }
+  .notes dt { font-weight: 650; }
+  .notes dd { margin: 0 0 14px; color: var(--soft); max-width: 58ch; }
+
+  /* Downloads: one row per file */
+  .files { background: var(--sheet); border-radius: 22px; padding: 8px 28px; margin-top: 24px; }
+  .os { display: grid; grid-template-columns: 1fr 1.35fr; gap: 12px 48px; padding: 28px 0; }
+  .os + .os { border-top: 1px solid var(--rule); }
+  .os p { margin: 0 0 8px; }
+  .dl { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 22px; margin-bottom: 10px;
+    border-radius: 14px; text-decoration: none; border: 1.5px solid var(--rule); min-width: 0; }
+  .dl:hover { border-color: var(--ink); }
+  .dl.primary { background: var(--button); border-color: var(--button); color: var(--button-ink); }
+  .dl small { font-size: .875rem; text-align: right; overflow-wrap: anywhere; min-width: 0; }
+  .dl small span { display: inline-block; }
+  code, pre { font: .9rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  pre { margin: 6px 0 24px; padding: 16px 18px; background: var(--sheet); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px; }
+  th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+  .file { width: 34%; }
+  .promise { padding: 72px 0; }
+  footer { background: var(--navy); color: var(--mist); padding: 32px 0; }
+  footer p { margin: 0; }
+  footer a { display: inline-block; padding: 10px 0; color: #fff; }
+
+  @media (max-width: 960px) { .os { grid-template-columns: minmax(0, 1fr); } .mac { gap: 32px 40px; } }
+  @media (max-width: 800px) {
+    .pitch, .dials, .mac, .os { grid-template-columns: minmax(0, 1fr); }
+    .pitch { padding: 24px 0 36px; }
+    .weeks { grid-template-columns: 1fr; border: 0; }
+    .weeks button { border-top: 0; border-left: 4px solid #34435f; padding: 10px 0 10px 16px; margin: 0 0 10px; }
+    .weeks button[aria-pressed="true"] { border-left-color: #fff; }
+    .capsule .even { width: 6px; margin-left: -3px; }
+    section { padding-top: 56px; }
+    .files { padding: 4px 18px; }
     table, tbody, tr, td { display: block; width: 100%; }
     thead { display: none; }
-    tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+    tr { padding: 10px 0; border-bottom: 1px solid var(--rule); }
     td { border: 0; padding: 2px 0; }
     .file { width: 100%; font-weight: 600; }
   }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div>
-      <h1>Your Claude usage, at a glance.</h1>
-      <p class="lead">Pacezy sits in your menu bar or tray. It shows how much of your weekly Claude limit you have used,
-        in green while you stay on or behind an even pace, in red once you run ahead of it.</p>
-      <div class="cta">
-        <a class="btn primary" href="#download">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4l3.3 3.3V4a1 1 0 0 1 1-1zM5 19a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1z"/></svg>
-          <span>Download</span>
-        </a>
-      </div>
-      <p class="fine"><span id="version"></span>Mac · Linux · iPhone &amp; iPad · free</p>
+<main id="demo">
+  <div class="top"><div class="wrap">
+    <div class="nav">
+      <span class="brand"><i class="mark"></i>Pacezy</span>
+      <a href="#download">Download</a>
     </div>
-    <div class="mock" role="img" aria-label="Pacezy in the menu bar shows 53 % in green; its panel: 7 days, 53 % used, a margin of +17 % on an even pace">
-      <div class="menubar"><span class="pill">53%</span><i class="glyph"></i><i class="glyph"></i><i class="glyph"></i></div>
+    <div class="pitch">
+      <h1>Will your Claude limit last the week?</h1>
+      <div>
+        <p>Pacezy sits in your menu bar and answers that at a glance: green while your usage keeps to an even pace,
+          red when you are going too fast.</p>
+        <a class="get" href="#download">Download Pacezy</a>
+        <p class="fine"><span id="version"></span>Free, for Mac and Linux</p>
+      </div>
+    </div>
+
+    <div class="capsule" aria-hidden="true"><div class="inner">
+      <div class="used" id="used-bar" style="width:42%"></div>
+      <div class="even" id="even-mark" style="left:50%"></div>
+    </div></div>
+    <p class="key">White is what you have used. The dark mark is where an even pace would be.</p>
+    <div class="readout" aria-live="polite">
+      <span class="number" id="margin">+8%</span>
+      <p id="verdict">You could have used 50% by now and you are at 42%. You have 8 points in hand.</p>
+    </div>
+    <div class="dials">
+      <div><label for="day">Days into your week <output id="day-text" for="day">3.5 of 7</output></label>
+        <input id="day" type="range" min="0.5" max="7" step="0.5" value="3.5"></div>
+      <div><label for="usage">Limit used <output id="usage-text" for="usage">42%</output></label>
+        <input id="usage" type="range" min="0" max="100" step="1" value="42"></div>
+    </div>
+    <div class="weeks">
+      <button type="button" data-example="steady" data-day="3.5" data-usage="42" aria-pressed="true">
+        <strong>A steady week</strong><span>Halfway through, 42% used. Carry on.</span></button>
+      <button type="button" data-example="sprint" data-day="2" data-usage="45" aria-pressed="false">
+        <strong>A sprint on day two</strong><span>45% gone already. Slow down, or run out early.</span></button>
+      <button type="button" data-example="quiet" data-day="6" data-usage="50" aria-pressed="false">
+        <strong>A quiet week</strong><span>Half unused with a day left. Start the big job.</span></button>
+    </div>
+  </div></div>
+
+  <div class="wrap">
+  <section class="mac">
+    <div class="screen" role="img" aria-label="The Pacezy panel under the menu bar, showing the week set above">
+      <div class="menubar"><span class="pill" id="pill">42%</span><span class="soft">Wed 14:12</span></div>
       <div class="panel">
-        <b>7 days</b>
-        <div class="track"><div class="fill" style="width:53%"></div><div class="tick" style="left:70%"></div></div>
-        <span class="pct">53%</span><span class="margin">+17%</span>
-        <span class="icons">
-          <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-          <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          <svg fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
-        </span>
+        <div class="line"><b>Claude</b><span class="soft">7 days</span><span class="soft">as of 14:12</span></div>
+        <div class="line"><b class="n live" id="panel-usage">42%</b>
+          <div class="track"><i class="live-bar" id="panel-bar" style="width:42%"></i><u id="panel-mark" style="left:50%"></u></div>
+          <b class="n live" id="panel-margin">+8%</b></div>
+        <svg viewBox="0 0 370 112" aria-hidden="true">
+          <g stroke="var(--rule)"><path d="M0 6H336M0 48H336M0 90H336"/></g>
+          <text x="344" y="10">100</text><text x="344" y="52">50</text><text x="344" y="94">0</text>
+          <text x="20" y="108">1</text><text x="68" y="108">2</text><text x="116" y="108">3</text><text x="164" y="108">4</text>
+          <text x="212" y="108">5</text><text x="260" y="108">6</text><text x="308" y="108">7</text>
+          <path d="M0 90L336 6" stroke="var(--soft)" stroke-dasharray="4 4" fill="none"/>
+          <polyline id="curve" points="0,90 42,82 84,71 126,63 168,54.7" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="second">
+          <div class="line"><b>OpenAI</b><span class="soft">30 days</span><span class="soft">as of 14:12</span></div>
+          <div class="line"><b class="n">31%</b><div class="track"><i style="width:31%"></i><u style="left:50%"></u></div><b class="n">+19%</b></div>
+        </div>
       </div>
     </div>
-  </header>
+    <div>
+      <h2>One number in the menu bar, the whole week under it</h2>
+      <dl class="notes">
+        <dt>The percentage</dt><dd>How much of the limit you have used, in green or red. That is all you need most days.</dd>
+        <dt>The mark on the bar</dt><dd>Where an even pace would be right now.</dd>
+        <dt>The margin</dt><dd>+8% means 8 points in hand. A minus sign means you are ahead of the pace; it turns red past 5 points, or the number you choose.</dd>
+        <dt>The curve</dt><dd>Your usage day by day, against the even pace.</dd>
+        <dt>Your other subscriptions</dt><dd>OpenAI, Gemini and Grok beside Claude, on the Mac.
+          <span data-since="0.446">Arrives with the next version.</span></dd>
+      </dl>
+    </div>
+  </section>
 
   <section id="download">
-    <h2>Mac</h2>
-    <p class="intro">macOS 14 or later, Apple silicon and Intel. Signed and notarized by Apple; it updates itself.
-      The app is named UsageBar on the Mac.</p>
-    <div class="row">
-      <a class="dl primary" data-asset="dmg" data-field="link" href="https://github.com/elaverdiere/claude-usage-monitoring/releases/latest">
-        <strong>Download for Mac</strong>
-        <small><span data-asset="dmg" data-field="name">UsageBar .dmg</span> <span data-asset="dmg" data-field="size"></span></small>
-      </a>
-    </div>
-    <p class="fine">Or with Homebrew: <code>brew tap elaverdiere/tap &amp;&amp; brew trust --cask elaverdiere/tap/pacezy &amp;&amp; brew install --cask elaverdiere/tap/pacezy</code></p>
-  </section>
-
-  <section>
-    <h2>Linux</h2>
-    <p class="intro">A tray icon for KDE Plasma, Xfce and GNOME (GNOME needs the AppIndicator extension). The .deb adds
-      the Pacezy apt repository, so <code>sudo apt upgrade</code> keeps it current.</p>
-    <div class="two">
-      <div class="card">
-        <h3>Debian, Ubuntu (.deb)</h3>
-        <a class="dl primary" data-asset="deb-amd64" data-field="link" href="https://github.com/elaverdiere/claude-usage-monitoring/releases/latest">
-          <strong>Intel / AMD</strong>
-          <small><span data-asset="deb-amd64" data-field="name">pacezy amd64 .deb</span> <span data-asset="deb-amd64" data-field="size"></span></small>
-        </a>
-        <a class="dl" data-asset="deb-arm64" data-field="link" href="https://github.com/elaverdiere/claude-usage-monitoring/releases/latest">
-          <strong>Arm</strong>
-          <small><span data-asset="deb-arm64" data-field="name">pacezy arm64 .deb</span> <span data-asset="deb-arm64" data-field="size"></span></small>
-        </a>
+    <h2>Download</h2>
+    <div class="files">
+      <div class="os">
+        <div><h2>Mac</h2><p class="soft">macOS 14 or later, Apple silicon and Intel. Notarized by Apple. It updates itself.</p></div>
+        <div>
+          <a class="dl primary" data-asset="dmg" data-field="link" href="https://github.com/elaverdiere/pacezy/releases/latest"><strong>Download for Mac</strong>
+            <small><span data-asset="dmg" data-field="name">from the release page</span> <span data-asset="dmg" data-field="size"></span></small></a>
+        </div>
       </div>
-      <div class="card">
-        <h3>Any distribution (Flatpak)</h3>
-        <a class="dl primary" data-asset="flatpak-x86_64" data-field="link" href="https://github.com/elaverdiere/claude-usage-monitoring/releases/latest">
-          <strong>Intel / AMD</strong>
-          <small><span data-asset="flatpak-x86_64" data-field="name">pacezy x86_64 .flatpak</span> <span data-asset="flatpak-x86_64" data-field="size"></span></small>
-        </a>
-        <a class="dl" data-asset="flatpak-aarch64" data-field="link" href="https://github.com/elaverdiere/claude-usage-monitoring/releases/latest">
-          <strong>Arm</strong>
-          <small><span data-asset="flatpak-aarch64" data-field="name">pacezy aarch64 .flatpak</span> <span data-asset="flatpak-aarch64" data-field="size"></span></small>
-        </a>
+      <div class="os">
+        <div><h2>Linux</h2><p class="soft">A tray icon for KDE Plasma, Xfce and GNOME (with the AppIndicator extension).
+          The .deb keeps itself current through <code>apt</code>.</p></div>
+        <div>
+          <a class="dl" data-asset="deb-amd64" data-field="link" href="https://github.com/elaverdiere/pacezy/releases/latest"><strong>Debian, Ubuntu (Intel, AMD)</strong>
+            <small><span data-asset="deb-amd64" data-field="name">.deb</span> <span data-asset="deb-amd64" data-field="size"></span></small></a>
+          <a class="dl" data-asset="deb-arm64" data-field="link" href="https://github.com/elaverdiere/pacezy/releases/latest"><strong>Debian, Ubuntu (Arm)</strong>
+            <small><span data-asset="deb-arm64" data-field="name">.deb</span> <span data-asset="deb-arm64" data-field="size"></span></small></a>
+          <a class="dl" data-asset="flatpak-x86_64" data-field="link" href="https://github.com/elaverdiere/pacezy/releases/latest"><strong>Any distribution (Intel, AMD)</strong>
+            <small><span data-asset="flatpak-x86_64" data-field="name">.flatpak</span> <span data-asset="flatpak-x86_64" data-field="size"></span></small></a>
+          <a class="dl" data-asset="flatpak-aarch64" data-field="link" href="https://github.com/elaverdiere/pacezy/releases/latest"><strong>Any distribution (Arm)</strong>
+            <small><span data-asset="flatpak-aarch64" data-field="name">.flatpak</span> <span data-asset="flatpak-aarch64" data-field="size"></span></small></a>
+        </div>
+      </div>
+      <div class="os">
+        <div><h2>iPhone &amp; iPad</h2></div>
+        <div><p class="soft">An app, a widget and an Apple Watch complication. In beta, by invitation, through TestFlight.</p></div>
       </div>
     </div>
-  </section>
-
-  <section>
-    <h2>iPhone &amp; iPad</h2>
-    <p class="intro">A widget and an Apple Watch complication that read your Mac's usage through iCloud, or sign in on
-      the phone itself. In beta through TestFlight, by invitation.</p>
   </section>
 
   <section>
     <h2>Install from a terminal</h2>
-    <div class="cmd">
-      <h3>Mac (Homebrew)</h3>
-      <pre>brew tap elaverdiere/tap
+    <h3>Mac, with Homebrew</h3>
+    <pre>brew tap elaverdiere/tap
 brew trust --cask elaverdiere/tap/pacezy
 brew install --cask elaverdiere/tap/pacezy</pre>
-    </div>
-    <div class="cmd">
-      <h3>Debian, Ubuntu (apt)</h3>
-      <pre>curl -fsSL https://pacezy.net/apt/pacezy-archive-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/pacezy-archive-keyring.gpg
+    <h3>Debian and Ubuntu, with apt</h3>
+    <pre>curl -fsSL https://pacezy.net/apt/pacezy-archive-key.asc | sudo gpg --dearmor -o /usr/share/keyrings/pacezy-archive-keyring.gpg
 printf 'Types: deb\nURIs: https://pacezy.net/apt\nSuites: stable\nComponents: main\nSigned-By: /usr/share/keyrings/pacezy-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/pacezy.sources
 sudo apt update &amp;&amp; sudo apt install pacezy</pre>
-    </div>
-    <div class="cmd">
-      <h3>Any distribution (Flatpak)</h3>
-      <pre>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    <h3>Any distribution, with Flatpak</h3>
+    <p class="soft">Download the bundle first. On Arm, use the aarch64 file.</p>
+    <pre>flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 flatpak install --user pacezy-*-x86_64.flatpak</pre>
-      <p class="fine">After downloading the bundle above; on Arm, use the aarch64 file.</p>
-    </div>
   </section>
 
   <section>
     <h2>Verify your download</h2>
-    <p class="intro">Compare with <code>shasum -a 256 &lt;file&gt;</code> on the Mac or <code>sha256sum &lt;file&gt;</code>
-      on Linux. Each file also has a <code>.sha256</code> next to it on the
-      <a href="https://github.com/elaverdiere/claude-usage-monitoring/releases/latest">release page</a>.</p>
+    <p class="soft">Compare with <code>shasum -a 256 &lt;file&gt;</code> on the Mac or <code>sha256sum &lt;file&gt;</code> on Linux.
+      The <a href="https://github.com/elaverdiere/pacezy/releases/latest">release page</a> has the same sums.</p>
     <table>
       <thead><tr><th class="file">File</th><th>SHA-256</th></tr></thead>
       <tbody>
-        <tr><td class="file" data-asset="dmg" data-field="name">UsageBar .dmg</td><td><code data-asset="dmg" data-field="sha256">on the release page</code></td></tr>
+        <tr><td class="file" data-asset="dmg" data-field="name">Pacezy .dmg</td><td><code data-asset="dmg" data-field="sha256">on the release page</code></td></tr>
         <tr><td class="file" data-asset="deb-amd64" data-field="name">pacezy amd64 .deb</td><td><code data-asset="deb-amd64" data-field="sha256">on the release page</code></td></tr>
         <tr><td class="file" data-asset="deb-arm64" data-field="name">pacezy arm64 .deb</td><td><code data-asset="deb-arm64" data-field="sha256">on the release page</code></td></tr>
         <tr><td class="file" data-asset="flatpak-x86_64" data-field="name">pacezy x86_64 .flatpak</td><td><code data-asset="flatpak-x86_64" data-field="sha256">on the release page</code></td></tr>
@@ -207,43 +274,28 @@ flatpak install --user pacezy-*-x86_64.flatpak</pre>
     </table>
   </section>
 
-  <section>
-    <h2>What it shows</h2>
-    <div class="grid">
-      <div class="card"><h3>Your week</h3><p>The share of your 7-day limit already used. Hover the line to see which day of the week you are on.</p></div>
-      <div class="card"><h3>Your pace</h3><p>The tick marks an even pace. The margin tells you how far ahead of it you can still go, or how far over it you are.</p></div>
-      <div class="card"><h3>Stays current</h3><p>Checks your usage at most once a minute. The Mac app updates itself; on Linux, apt or Flatpak does.</p></div>
-    </div>
-    <div class="legend">
-      <span><i class="dot" style="background:var(--green)"></i>On track or behind pace</span>
-      <span><i class="dot" style="background:var(--red)"></i>Ahead of pace (5 points by default, set in the settings)</span>
-      <span><i class="dot" style="background:var(--gray)"></i>No data yet</span>
-    </div>
+  <section class="promise">
+    <h2>Your sign-in stays on your device</h2>
+    <p>Pacezy keeps your Claude session on your device and sends it only to Anthropic. There is no account to create with
+      us, no analytics and no tracking. It asks for your usage at most once a minute.</p>
   </section>
-
-  <section>
-    <h2>Private by design</h2>
-    <p>You sign in to your Claude account once; Pacezy keeps that session on your device and sends it only to
-      Anthropic's own usage service. Nothing goes to us: no account with us, no analytics, no tracking.</p>
-  </section>
-
-  <footer>
-    Pacezy is made by <a href="https://www.digital-tango.com">Digital Tango</a>.
-    It is an independent project, not affiliated with or endorsed by Anthropic.
-  </footer>
+  </div>
 </main>
+<footer><div class="wrap"><p>Made by <a href="https://www.digital-tango.com">Digital Tango</a>. An independent project, not
+  affiliated with or endorsed by Anthropic, OpenAI, Google or xAI.</p></div></footer>
 <script>
   // Fill every download slot (data-asset, data-field) from the newest release; without the API the buttons keep the
   // latest-release page and the table names it.
   var PATTERNS = {
-    "dmg": /^UsageBar-[0-9.]+\.dmg$/,
+    "dmg": /^Pacezy-[0-9.]+\.dmg$/,
     "deb-amd64": /^pacezy_[0-9.]+_amd64\.deb$/,
     "deb-arm64": /^pacezy_[0-9.]+_arm64\.deb$/,
     "flatpak-x86_64": /^pacezy-[0-9.]+-x86_64\.flatpak$/,
     "flatpak-aarch64": /^pacezy-[0-9.]+-aarch64\.flatpak$/
   };
-  function megabytes(bytes) { return "· " + (bytes / 1e6).toFixed(1) + " MB"; }
-  fetch("https://api.github.com/repos/elaverdiere/claude-usage-monitoring/releases/latest")
+  function build(version) { return Number(String(version).split(".")[1]) || 0; }
+  function megabytes(bytes) { return "(" + (bytes / 1e6).toFixed(1) + " MB)"; }
+  fetch("https://api.github.com/repos/elaverdiere/pacezy/releases/latest")
     .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
     .then(function (rel) {
       var assets = rel.assets || [];
@@ -258,9 +310,61 @@ flatpak install --user pacezy-*-x86_64.flatpak</pre>
         else if (field === "size" && asset.size) { el.textContent = megabytes(asset.size); }
         else if (field === "sha256" && asset.digest) { el.textContent = asset.digest.replace(/^sha256:/, ""); }
       }
-      if (rel.tag_name) { document.getElementById("version").textContent = "Version " + rel.tag_name + " · "; }
+      // A note "Arrives with the next version" leaves once the release is recent enough.
+      var notes = document.querySelectorAll("[data-since]");
+      for (var j = 0; j < notes.length; j++) {
+        if (build(rel.tag_name) >= build(notes[j].getAttribute("data-since"))) { notes[j].hidden = true; }
+      }
+      if (rel.tag_name) { document.getElementById("version").textContent = "Version " + rel.tag_name + ". "; }
     })
     .catch(function () {});
+
+  // The live example follows the app's own rule: margin = elapsed share - usage, red past 5 points ahead.
+  (function () {
+    function at(id) { return document.getElementById(id); }
+    var buttons = document.querySelectorAll("[data-example]");
+    function say(expected, usage, days) {
+      var gap = Math.round(expected) - usage;
+      if (usage >= 100) { return "The limit is used up. It resets when the week ends."; }
+      if (gap >= 0) {
+        return "You could have used " + Math.round(expected) + "% by now and you are at " + usage + "%. " +
+          (gap === 0 ? "Right on the pace." : "You have " + gap + (gap === 1 ? " point" : " points") + " in hand.");
+      }
+      if (expected - usage >= -5) { return "Slightly ahead of an even pace, still within the 5 points allowed."; }
+      var left = 7 - days * 100 / usage;
+      return "An even pace would be at " + Math.round(expected) + "%. Keep going like this and you run out " +
+        (left < 1 ? "just before" : left.toFixed(0) + (left < 1.5 ? " day" : " days") + " before") + " the week ends.";
+    }
+    function draw(days, usage) {
+      var expected = days / 7 * 100, gap = Math.round(expected - usage), x = days * 48, y = 90 - usage * 0.84;
+      var margin = (gap > 0 ? "+" : gap < 0 ? "\u2212" : "") + Math.abs(gap) + "%", over = usage - expected > 5;
+      at("demo").classList.toggle("over", over);
+      at("used-bar").style.width = at("panel-bar").style.width = usage + "%";
+      at("even-mark").style.left = at("panel-mark").style.left = expected + "%";
+      at("margin").textContent = at("panel-margin").textContent = margin;
+      at("pill").textContent = at("panel-usage").textContent = at("usage-text").textContent = usage + "%";
+      at("day-text").textContent = days + " of 7";
+      at("verdict").textContent = say(expected, usage, days);
+      at("curve").setAttribute("points", [[0, 0], [0.25, 0.2], [0.5, 0.52], [0.75, 0.74], [1, 1]].map(function (p) {
+        return (x * p[0]).toFixed(1) + "," + (90 - (90 - y) * p[1]).toFixed(1);
+      }).join(" "));
+      at("curve").setAttribute("stroke", over ? "var(--red)" : "var(--green)");
+      for (var i = 0; i < buttons.length; i++) {
+        var same = Number(buttons[i].getAttribute("data-day")) === days && Number(buttons[i].getAttribute("data-usage")) === usage;
+        buttons[i].setAttribute("aria-pressed", same ? "true" : "false");
+      }
+    }
+    function read() { draw(Number(at("day").value), Number(at("usage").value)); }
+    at("day").addEventListener("input", read);
+    at("usage").addEventListener("input", read);
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function () {
+        at("day").value = this.getAttribute("data-day");
+        at("usage").value = this.getAttribute("data-usage");
+        read();
+      });
+    }
+  })();
 </script>
 </body>
 </html>
