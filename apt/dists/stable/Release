@@ -1,0 +1,23 @@
+Origin: Pacezy
+Label: Pacezy
+Suite: stable
+Codename: stable
+Date: Tue, 22 Dec 2026 19:24:00 GMT
+Architectures: amd64 arm64
+Components: main
+Description: Pacezy, Claude subscription usage and pace in the tray
+MD5Sum:
+ b7b2bc0b84ad90f31ae775d0937efa8b      659 main/binary-amd64/Packages
+ 738f33dc3bafa48fa5e3056b25652d6a      456 main/binary-amd64/Packages.gz
+ bc0bd29b9a4f41bc33a1b3ab71ba7974      659 main/binary-arm64/Packages
+ 3b7c093bc382f0d91ebe2a67d0f91c9f      453 main/binary-arm64/Packages.gz
+SHA1:
+ 17c3ce4ae28df536e2911d339131d41fff40f86e      659 main/binary-amd64/Packages
+ 66c2aab70a2b8a5e7f7225a8a592f6eb5b6ce39c      456 main/binary-amd64/Packages.gz
+ 6da1ab3bc8bd463e8d1bf3686f63f82489d89379      659 main/binary-arm64/Packages
+ 73c8c88cefa2fd0d543d75be8635bc65da5f3565      453 main/binary-arm64/Packages.gz
+SHA256:
+ 6248c3a5e780bc61aa46f7e5004014c2ef337bafb1c406c2d3a6523a09315bee      659 main/binary-amd64/Packages
+ 6eac8d08016c597c83a0fb4edb5c0a045257d90922c9376d289728b4c2cb54c9      456 main/binary-amd64/Packages.gz
+ 6cf4e46380db6bb4210091657ae17549d55391d6d0546e962b7ba87f6edc7ad3      659 main/binary-arm64/Packages
+ 7c87d947d2ff586c4ebc685946f616c621759b932655694e2ec00e376f47611b      453 main/binary-arm64/Packages.gz
