@@ -6,6 +6,7 @@
 <title>Pacezy: will your Claude limit last the week?</title>
 <meta name="description" content="Pacezy shows in your menu bar how much of your weekly Claude limit you have used, and whether you are going too fast. Mac, Linux, iPhone and iPad.">
 <link rel="canonical" href="https://pacezy.net/">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="Pacezy for agents">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1729'/%3E%3Crect x='6' y='20' width='52' height='24' rx='12' fill='%2334c759'/%3E%3Crect x='12' y='26' width='26' height='12' rx='6' fill='white'/%3E%3Crect x='43' y='23' width='3' height='18' fill='%231f8f3d'/%3E%3C/svg%3E">
 <meta property="og:title" content="Pacezy: will your Claude limit last the week?">
 <style>
@@ -104,6 +105,13 @@
   .dl.primary { background: var(--button); border-color: var(--button); color: var(--button-ink); }
   .dl small { font-size: .875rem; text-align: right; overflow-wrap: anywhere; min-width: 0; }
   .dl small span { display: inline-block; }
+  .one { background: var(--sheet); border-radius: 22px; padding: 24px 28px; margin-top: 24px; }
+  .one h3 { margin-bottom: 10px; }
+  .line { display: flex; align-items: center; gap: 16px; }
+  .line pre { flex: 1; min-width: 0; margin: 0; background: var(--bg); }
+  .line button { font: inherit; font-weight: 600; min-height: 48px; min-width: 7.5rem; padding: 0 20px; border: 0; border-radius: 12px;
+    background: var(--button); color: var(--button-ink); cursor: pointer; }
+  .one p { margin: 14px 0 0; }
   code, pre { font: .9rem/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   pre { margin: 6px 0 24px; padding: 16px 18px; background: var(--sheet); border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 8px; }
@@ -124,6 +132,8 @@
     .capsule .even { width: 6px; margin-left: -3px; }
     section { padding-top: 56px; }
     .files { padding: 4px 18px; }
+    .one { padding: 20px 18px; }
+    .line { flex-direction: column; align-items: stretch; }
     table, tbody, tr, td { display: block; width: 100%; }
     thead { display: none; }
     tr { padding: 10px 0; border-bottom: 1px solid var(--rule); }
@@ -213,6 +223,13 @@
 
   <section id="download">
     <h2>Download</h2>
+    <div class="one">
+      <h3>With one command, on Mac and Linux</h3>
+      <div class="line" data-command="install"><pre><code>curl -fsSL https://pacezy.net/install.sh | sh</code></pre>
+        <button type="button" data-copy="install" aria-live="polite">Copy</button></div>
+      <p class="soft"><a href="install.sh">Read the script</a> first if you like. It checks what it downloads, asks no question, and
+        the same command updates Pacezy. An agent can install it for you: give it <a href="llms.txt">pacezy.net/llms.txt</a>.</p>
+    </div>
     <div class="files">
       <div class="os">
         <div><h2>Mac</h2><p class="soft">macOS 14 or later, Apple silicon and Intel. Notarized by Apple. It updates itself.</p></div>
@@ -246,7 +263,7 @@
   </section>
 
   <section>
-    <h2>Install from a terminal</h2>
+    <h2>Install from a terminal, with your package manager</h2>
     <h3>Mac, with Homebrew</h3>
     <pre>brew tap elaverdiere/tap
 brew trust --cask elaverdiere/tap/pacezy
@@ -321,6 +338,23 @@ flatpak install --user pacezy-*-x86_64.flatpak</pre>
       if (rel.tag_name) { document.getElementById("version").textContent = "Version " + rel.tag_name + ". "; }
     })
     .catch(function () {});
+
+  // The button says "Copied" only once the clipboard has the command.
+  (function () {
+    var copiers = document.querySelectorAll("[data-copy]");
+    for (var i = 0; i < copiers.length; i++) {
+      copiers[i].addEventListener("click", function () {
+        var button = this;
+        var command = document.querySelector('[data-command="' + button.getAttribute("data-copy") + '"] code').textContent;
+        function say(text) {
+          button.textContent = text;
+          setTimeout(function () { button.textContent = "Copy"; }, 2500);
+        }
+        if (!navigator.clipboard) { say("Select it"); return; }
+        navigator.clipboard.writeText(command).then(function () { say("Copied"); }, function () { say("Select it"); });
+      });
+    }
+  })();
 
   // The live example follows the app's own rule: margin = elapsed share - usage, red past 5 points ahead.
   (function () {

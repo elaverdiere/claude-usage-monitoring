@@ -1,0 +1,65 @@
+# Pacezy
+
+> Pacezy shows how much of a Claude subscription limit is used and whether that is ahead of an even pace: green while
+> the usage keeps to the pace, red when it goes too fast. Free, for Mac (macOS 14 or later, Apple silicon and Intel) and
+> Linux (Intel, AMD and Arm). It also follows OpenAI, Gemini and Grok on the Mac. Made by Digital Tango; not affiliated
+> with Anthropic, OpenAI, Google or xAI.
+
+This page is for an agent asked to install, update or remove Pacezy. People read https://pacezy.net/
+
+## Install
+
+    curl -fsSL https://pacezy.net/install.sh | sh
+
+Without curl: `wget -qO- https://pacezy.net/install.sh | sh`
+
+The same command updates Pacezy. Run again when it is current, it changes nothing. It asks no question.
+
+To see each change before making it:
+
+    curl -fsSL https://pacezy.net/install.sh | sh -s -- --dry-run
+
+## Options, after `sh -s --`
+
+- `--dry-run`: say what would change, change nothing.
+- `--uninstall`: remove Pacezy. The person's settings and sign-in stay, and the script says where they are.
+- `--user`: Linux, install for this person only, in ~/.local, without administrator rights. The script does this by
+  itself when it has none.
+- `--dir <folder>`: Mac, put the app in this folder. By default /Applications, or the person's own Applications folder.
+- `--no-open`: Mac, do not open Pacezy at the end.
+
+## Check the result
+
+The last line is `pacezy <version> installed: <path>` or `pacezy <version> already installed: <path>`.
+Verify on Linux with `pacezy --version`, which prints `Pacezy <version>`; after an installation in ~/.local, use the
+path of the last line.
+
+Exit codes:
+
+- 0: done, or already current.
+- 1: failed, and nothing changed. The reason is on the error output.
+- 2: wrong option.
+- 3: system not supported.
+
+## What the person does
+
+After the installation, the person clicks the Pacezy icon (menu bar on the Mac, beside the clock on Linux) and chooses
+"Sign in with Claude". The person signs in alone, in their own browser. If Claude Code is signed in on the same computer,
+Pacezy uses its sign-in and there is nothing to do.
+Never ask the person for a password, a code or a token, and do not look for one: the installation needs none.
+
+On Linux the icon needs a desktop: KDE Plasma, Xfce, or GNOME with the AppIndicator extension.
+
+## What the script does
+
+- It reads the version from the latest release, https://github.com/elaverdiere/pacezy/releases/latest
+- Mac: it checks that Digital Tango (team 656995P55H) signed the app before putting it in place.
+- Debian and Ubuntu, with administrator rights: it checks the SHA-256 of the package and installs it with apt, which
+  then keeps it current from the signed repository https://pacezy.net/apt/
+- Other Linux, or without rights: it checks the SHA-256, then writes three files in ~/.local, or uses Flatpak.
+- It sends nothing about the person or the computer.
+
+## Other ways
+
+- Homebrew: `brew tap elaverdiere/tap && brew trust --cask elaverdiere/tap/pacezy && brew install --cask elaverdiere/tap/pacezy`
+- Files to download, with their SHA-256: https://github.com/elaverdiere/pacezy/releases/latest
