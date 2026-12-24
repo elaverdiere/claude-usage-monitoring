@@ -72,8 +72,8 @@ Exit codes: 0 done, 2 unknown option, 3 no reading yet (Pacezy must be open, and
 ## What the person does
 
 After the installation, the person clicks the Pacezy icon (menu bar on the Mac, beside the clock on Linux) and chooses
-"Sign in with Claude". The person signs in alone, in their own browser. If Claude Code is signed in on the same computer,
-Pacezy uses its sign-in and there is nothing to do.
+"Connect" on the Mac, "Sign in with Claude" on Linux. The person signs in alone, in their own browser. Pacezy reads Claude
+through Claude Code, which must be installed: if it is signed in on the same computer, there is nothing to do.
 Never ask the person for a password, a code or a token, and do not look for one: the installation needs none.
 
 On Linux the icon needs a desktop: KDE Plasma, Xfce, or GNOME with the AppIndicator extension.
