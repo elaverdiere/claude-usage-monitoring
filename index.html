@@ -223,14 +223,15 @@
 
   <section id="download">
     <h2>Download</h2>
-    <div class="one">
+    <p data-paused hidden><strong>Downloads are paused.</strong> The next version is being prepared: come back soon.</p>
+    <div class="one" data-released>
       <h3>With one command, on Mac and Linux</h3>
       <div class="line" data-command="install"><pre><code>curl -fsSL https://pacezy.net/install.sh | sh</code></pre>
         <button type="button" data-copy="install" aria-live="polite">Copy</button></div>
       <p class="soft"><a href="install.sh">Read the script</a> first if you like. It checks what it downloads, asks no question, and
         the same command updates Pacezy. An agent can install it for you: give it <a href="llms.txt">pacezy.net/llms.txt</a>.</p>
     </div>
-    <div class="files">
+    <div class="files" data-released>
       <div class="os">
         <div><h2>Mac</h2><p class="soft">macOS 14 or later, Apple silicon and Intel. Notarized by Apple. It updates itself.</p></div>
         <div>
@@ -262,7 +263,7 @@
     </div>
   </section>
 
-  <section>
+  <section data-released>
     <h2>Install from a terminal, with your package manager</h2>
     <h3>Mac, with Homebrew</h3>
     <pre>brew tap elaverdiere/tap
@@ -278,7 +279,7 @@ sudo apt update &amp;&amp; sudo apt install pacezy</pre>
 flatpak install --user pacezy-*-x86_64.flatpak</pre>
   </section>
 
-  <section>
+  <section data-released>
     <h2>Verify your download</h2>
     <p class="soft">Compare with <code>shasum -a 256 &lt;file&gt;</code> on the Mac or <code>sha256sum &lt;file&gt;</code> on Linux.
       The <a href="https://github.com/elaverdiere/pacezy/releases/latest">release page</a> has the same sums.</p>
@@ -314,9 +315,18 @@ flatpak install --user pacezy-*-x86_64.flatpak</pre>
     "flatpak-aarch64": /^pacezy-[0-9.]+-aarch64\.flatpak$/
   };
   function build(version) { return Number(String(version).split(".")[1]) || 0; }
+  // No release is public: the page says so in place of links and commands that would fail.
+  function pause() {
+    var released = document.querySelectorAll("[data-released]"), paused = document.querySelectorAll("[data-paused]");
+    for (var i = 0; i < released.length; i++) { released[i].hidden = true; }
+    for (var j = 0; j < paused.length; j++) { paused[j].hidden = false; }
+  }
   function megabytes(bytes) { return "(" + (bytes / 1e6).toFixed(1) + " MB)"; }
   fetch("https://api.github.com/repos/elaverdiere/pacezy/releases/latest")
-    .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+    .then(function (r) {
+      if (r.status === 404) { pause(); }
+      return r.ok ? r.json() : Promise.reject(r.status);
+    })
     .then(function (rel) {
       var assets = rel.assets || [];
       var slots = document.querySelectorAll("[data-asset]");

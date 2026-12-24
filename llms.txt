@@ -19,6 +19,9 @@ To see each change before making it:
 
     curl -fsSL https://pacezy.net/install.sh | sh -s -- --dry-run
 
+When it ends with "cannot read the latest version", no version is public at the moment: nothing changed. Tell the person
+that the downloads are paused, and do not look for Pacezy elsewhere.
+
 ## Options, after `sh -s --`
 
 - `--dry-run`: say what would change, change nothing.
@@ -36,7 +39,7 @@ Verify with `pacezy --version`, which prints `Pacezy <version>`; "Read the usage
 Exit codes:
 
 - 0: done, or already current.
-- 1: failed, and nothing changed. The reason is on the error output.
+- 1: failed. Pacezy is as it was; on Linux, apt or Flatpak may have done part of their own work. The reason is on the error output.
 - 2: wrong option.
 - 3: system not supported.
 

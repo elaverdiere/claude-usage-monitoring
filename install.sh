@@ -12,7 +12,8 @@
 #   --no-open       Mac: do not open Pacezy at the end
 #   --help          show this text
 #
-# Exit codes: 0 done or already current, 1 failed and nothing changed, 2 wrong option, 3 system not supported.
+# Exit codes: 0 done or already current, 1 failed (Pacezy is as it was; apt or Flatpak may have done part of their own
+# work), 2 wrong option, 3 system not supported.
 # It asks no question (sudo may ask for your password in a terminal), and sends nothing about you.
 # Everything is inside braces: a download cut in the middle runs nothing.
 {
@@ -21,14 +22,17 @@ set -eu
 RELEASES="${PACEZY_RELEASES:-https://github.com/elaverdiere/pacezy/releases}"
 TEAM=656995P55H
 APP_ID=com.digitaltango.Pacezy
-DRY=0; REMOVE=0; USER_ONLY=0; OPEN=1; DIR=""; TMP=""; SUDO=""
+DRY=0; REMOVE=0; USER_ONLY=0; OPEN=1; DIR=""; TMP=""; SUDO=""; STAGED=0
 
 say() { printf '%s\n' "$*"; }
 fail() { printf 'pacezy: %s\n' "$*" >&2; exit 1; }
 unsupported() { printf 'pacezy: %s\n' "$*" >&2; exit 3; }
 wrong() { printf 'pacezy: %s (see --help)\n' "$*" >&2; exit 2; }
 has() { command -v "$1" >/dev/null 2>&1; }
-clean() { if [ -n "$TMP" ]; then rm -rf "$TMP"; fi; }
+clean() {
+    if [ -n "$TMP" ]; then rm -rf "$TMP"; fi
+    if [ "$STAGED" = 1 ]; then rm -f "$PLACE.new" "$DESKTOP.new" "$ICON.new" "$DESKTOP.old" "$ICON.old"; fi
+}
 
 usage() {
     cat <<'TEXT'
@@ -38,7 +42,8 @@ Installs Pacezy: curl -fsSL https://pacezy.net/install.sh | sh -s -- [options]
   --user          Linux: install for you only, in ~/.local, without administrator rights
   --dir <folder>  Mac: put the app in this folder
   --no-open       Mac: do not open Pacezy at the end
-Exit codes: 0 done or already current, 1 failed and nothing changed, 2 wrong option, 3 system not supported.
+Exit codes: 0 done or already current, 1 failed (Pacezy is as it was; apt or Flatpak may have done part of their
+own work), 2 wrong option, 3 system not supported.
 TEXT
 }
 
@@ -223,10 +228,16 @@ mac_install() {
 mac_uninstall() {
     mac_find
     if [ -z "$APP" ]; then say "pacezy is not installed"; exit 0; fi
-    if [ "$DRY" = 1 ]; then say "Would remove $APP"; exit 0; fi
+    link=""
+    if [ "$(readlink "$HOME/.local/bin/pacezy")" = "$(mac_program "$APP")" ]; then link=$HOME/.local/bin/pacezy; fi
+    if [ "$DRY" = 1 ]; then
+        say "Would remove $APP"
+        if [ -n "$link" ]; then say "Would remove $link"; fi
+        exit 0
+    fi
     mac_quit "$APP"
     rm -rf "$APP" || fail "cannot remove $APP"
-    if [ "$(readlink "$HOME/.local/bin/pacezy")" = "$(mac_program "$APP")" ]; then rm -f "$HOME/.local/bin/pacezy"; fi
+    if [ -n "$link" ]; then rm -f "$link"; fi
     say "Your settings stay in $HOME/Library/Preferences/com.digitaltango.pacezy.plist, and your sign-in in the Keychain."
     say "pacezy removed: $APP"
 }
@@ -269,12 +280,12 @@ linux_choose() {
     fi
 }
 
+# Called before `||`, where set -e does not act: each step is chained to the next.
 unpack_deb() {
-    mkdir "$TMP/files"
+    mkdir "$TMP/files" || return 1
     if has dpkg-deb; then dpkg-deb -x "$FILE" "$TMP/files"; return; fi
-    member=$(ar t "$FILE" | grep '^data\.tar')
-    ar p "$FILE" "$member" > "$TMP/$member"
-    tar -xf "$TMP/$member" -C "$TMP/files"
+    member=$(ar t "$FILE" | grep '^data\.tar') && ar p "$FILE" "$member" > "$TMP/$member" \
+        && tar -xf "$TMP/$member" -C "$TMP/files"
 }
 
 home_files() {
@@ -286,13 +297,38 @@ linux_install_home() {
     unpack_deb || fail "the package is damaged: nothing installed"
     home_files
     mkdir -p "$HOME/.local/bin" "${DESKTOP%/*}" "${ICON%/*}" || fail "cannot write in $HOME/.local"
+    # All three are written beside their places first: a failure leaves what was there.
+    STAGED=1
     # The menu may not have ~/.local/bin in its path: the entry names the whole address.
-    sed "s|^Exec=pacezy|Exec=\"$PLACE\"|" "$TMP/files/usr/share/applications/$APP_ID.desktop" > "$DESKTOP"
-    cp "$TMP/files/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg" "$ICON"
-    # A program that runs cannot be written over, but it can be renamed over.
-    if ! { cp "$TMP/files/usr/bin/pacezy" "$PLACE.new" && chmod 755 "$PLACE.new" && mv -f "$PLACE.new" "$PLACE"; }; then
-        fail "cannot write $PLACE"
+    { sed "s|^Exec=pacezy|Exec=\"$PLACE\"|" "$TMP/files/usr/share/applications/$APP_ID.desktop" > "$DESKTOP.new" \
+        && cp "$TMP/files/usr/share/icons/hicolor/scalable/apps/$APP_ID.svg" "$ICON.new" \
+        && cp "$TMP/files/usr/bin/pacezy" "$PLACE.new" && chmod 755 "$PLACE.new" \
+        && keep "$DESKTOP" && keep "$ICON"; } || fail "cannot write in $HOME/.local: nothing installed"
+    # A program that runs cannot be written over, but it can be renamed over. It goes last: when a rename fails, only
+    # the entry and the icon have to be put back.
+    if ! { mv -f "$DESKTOP.new" "$DESKTOP" && mv -f "$ICON.new" "$ICON" && mv -f "$PLACE.new" "$PLACE"; }; then
+        put_back "$DESKTOP"; put_back "$ICON"
+        fail "cannot write $PLACE: nothing installed"
     fi
+}
+
+# A copy of the file $1, when there is one, and the way back to it.
+keep() { rm -f "$1.old" && { [ ! -e "$1" ] || cp -p "$1" "$1.old"; }; }
+put_back() { if [ -e "$1.old" ]; then mv -f "$1.old" "$1" || true; else rm -f "$1" || true; fi; }
+
+# The processes of Pacezy: the person's own, or everyone's for root.
+linux_running() {
+    has pgrep || return 0
+    if [ "$(id -u)" = 0 ]; then pgrep -x pacezy || true; else pgrep -u "$(id -u)" -x pacezy || true; fi
+}
+
+# A copy that still runs is the old one, and it would keep the new one from opening.
+linux_stop() {
+    if ! has pgrep; then say "If Pacezy is running, quit it."; return 0; fi
+    pids=$(linux_running)
+    if [ -z "$pids" ]; then return 0; fi
+    for pid in $pids; do kill "$pid" 2>/dev/null || true; done
+    say "Pacezy was running and has been stopped."
 }
 
 linux_install() {
@@ -314,6 +350,7 @@ linux_install() {
             home) home_files; say "Would write $PLACE"; say "Would write $DESKTOP"; say "Would write $ICON" ;;
             flatpak) say "Would install it with Flatpak, for you only, and its runtime from Flathub" ;;
         esac
+        if [ -n "$OLD" ] && [ -n "$(linux_running)" ]; then say "Would stop the running Pacezy"; fi
         exit 0
     fi
     download "$name"
@@ -328,6 +365,7 @@ linux_install() {
                 && flatpak install --user -y --noninteractive "$FILE"; } </dev/null >"$TMP/log" 2>&1 \
                 || { tail -n 5 "$TMP/log" >&2; fail "Flatpak refused the package"; } ;;
     esac
+    if [ -n "$OLD" ]; then linux_stop; fi
     say "Open Pacezy from your applications: its icon sits beside the clock. Click it, then \"Sign in with Claude\"."
     say "pacezy $VERSION installed: $PLACE"
 }
@@ -335,7 +373,24 @@ linux_install() {
 linux_uninstall() {
     linux_find
     if [ -z "$WAY" ]; then say "pacezy is not installed"; exit 0; fi
-    if [ "$DRY" = 1 ]; then say "Would remove $PLACE"; exit 0; fi
+    config=${XDG_CONFIG_HOME:-$HOME/.config}
+    autostart=$config/autostart/$APP_ID.desktop
+    if [ "$DRY" = 1 ]; then
+        case "$WAY" in
+            package)
+                dpkg-query -L pacezy | while IFS= read -r file; do
+                    if [ -f "$file" ]; then say "Would remove $file"; fi
+                done ;;
+            home)
+                home_files
+                say "Would remove $PLACE"
+                for file in "$DESKTOP" "$ICON"; do if [ -e "$file" ]; then say "Would remove $file"; fi; done ;;
+            flatpak) say "Would remove $PLACE" ;;
+        esac
+        if [ -e "$autostart" ]; then say "Would remove $autostart"; fi
+        if [ -n "$(linux_running)" ]; then say "Would stop the running Pacezy"; fi
+        exit 0
+    fi
     case "$WAY" in
         package)
             find_rights || fail "removing the package needs administrator rights: sudo apt purge pacezy"
@@ -344,8 +399,8 @@ linux_uninstall() {
         home) home_files; rm -f "$PLACE" "$DESKTOP" "$ICON" ;;
         flatpak) flatpak uninstall --user -y --noninteractive "$APP_ID" </dev/null >/dev/null || fail "Flatpak could not remove Pacezy" ;;
     esac
-    config=${XDG_CONFIG_HOME:-$HOME/.config}
-    rm -f "$config/autostart/$APP_ID.desktop"    # it would open a program that is gone
+    linux_stop
+    rm -f "$autostart"    # it would open a program that is gone
     say "Your settings and your sign-in stay in $config/pacezy: delete that folder to forget them."
     say "pacezy removed: $PLACE"
 }
@@ -375,6 +430,12 @@ main() {
         Darwin) kind=mac ;;
         Linux) kind=linux ;;
         *) unsupported "Pacezy does not run on $system: Mac and Linux only" ;;
+    esac
+    case "$kind" in
+        mac) [ "$USER_ONLY" = 0 ] || wrong "--user is for Linux only" ;;
+        linux)
+            [ -z "$DIR" ] || wrong "--dir is for the Mac only"
+            if [ "$OPEN" = 0 ]; then say "--no-open is for the Mac: on Linux nothing is opened."; fi ;;
     esac
     if [ "$REMOVE" = 0 ]; then has curl || has wget || fail "curl or wget is needed"; fi
     trap clean EXIT
