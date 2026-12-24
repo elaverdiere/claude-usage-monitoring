@@ -5,39 +5,39 @@ Origin: Pacezy
 Label: Pacezy
 Suite: stable
 Codename: stable
-Date: Wed, 23 Dec 2026 20:38:11 GMT
+Date: Thu, 24 Dec 2026 12:23:31 GMT
 Architectures: amd64 arm64
 Components: main
 Description: Pacezy, Claude subscription usage and pace in the tray
 MD5Sum:
- 8ebb9c3d7b1e338325f8299fd21763ab      683 main/binary-amd64/Packages
- 0f9a2fbd6088bac66d125bf5b047d6b5      471 main/binary-amd64/Packages.gz
- 0197e3adf9534aa2af7a582be0866608      683 main/binary-arm64/Packages
- fef76063626bad338c492bcd20fc32f2      468 main/binary-arm64/Packages.gz
+ 16de556ca5ebc1a3bbc73e021abc9cb6      683 main/binary-amd64/Packages
+ f5e1af1cbd7ef372599dd0ac6f325c6a      469 main/binary-amd64/Packages.gz
+ 367bcf5628746cb02cc6c59a93f8b140      683 main/binary-arm64/Packages
+ 3f5f516c112091daa0eca8111116b21d      470 main/binary-arm64/Packages.gz
 SHA1:
- a0e104759d3b519e16e18e4569fe037215f01ba0      683 main/binary-amd64/Packages
- d91cf1281a3895f757fb83156b2198aee3bdae5b      471 main/binary-amd64/Packages.gz
- 65ab68ed9bc63c38750f55ff94dc7d336d3a31cf      683 main/binary-arm64/Packages
- 0bab7aa9e7e59977509198e7ae227fa459f6e603      468 main/binary-arm64/Packages.gz
+ 3e92ec7de925c15332b3ebb017292aad2b049843      683 main/binary-amd64/Packages
+ b1fde7ecacd5f8bce0d93ae1fc80b960d8b6e98d      469 main/binary-amd64/Packages.gz
+ ba50cba5a6058cf0f6f432f441ac97cf861478b3      683 main/binary-arm64/Packages
+ d63a6736cf98f389127cb68b3418b43927c3254a      470 main/binary-arm64/Packages.gz
 SHA256:
- eefdc7b1a735af337e8a8218ae27e121d79c62003dd1a0e8a1f8e5b48d6fed98      683 main/binary-amd64/Packages
- 4586e35c40dfb19d8420132446c55a48e3ab0257bd3df369f040cec5d3cba5ef      471 main/binary-amd64/Packages.gz
- 23e1070c67218baaaa6c6c94f6e99de7a2443023fcd6d59be786ca19d9223db2      683 main/binary-arm64/Packages
- c8d176efcf30d178cd2834de96b1d492e5ad6de9e1e81f40c29aadee51baea35      468 main/binary-arm64/Packages.gz
+ 041eaf8ab7c3a826ddac90c0c636ba6f1f49cd7ea79cf2179a01fcef2291e4c8      683 main/binary-amd64/Packages
+ aa1cbcf9a6afb9f6c9c0e4f0dc62fb153e321ffdd3b43cfeb46103544051e895      469 main/binary-amd64/Packages.gz
+ 03efc754857e5cf38d081eb791d7239b9f4eab523e74582200081cb9c159b76c      683 main/binary-arm64/Packages
+ 6175e193fa75f52286ca9e95baf38365326229697fc5b8705e05cdfa76124ea1      470 main/binary-arm64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iQJPBAEBCAA5FiEEaUawpWA2MZoK3wTdWsn6r/hCZc0FAmssMTMbFIAAAAAABAAO
-bWFudTIsMi41KzEuMTIsMCwzAAoJEFrJ+q/4QmXN0SkP/i+xYgSLvoh4z52bYQzv
-0xc0OekDLfGXY9zTKH2Rt0VcojbIgjIBrejuOx9TKTkrTdjmyfzFsfeHaeopOncs
-TOIM6y4iFT8kZeNv+Mjc1DYfprdvrmWIEakXvC3nFfOyxT0BaRzraEQr4r4rTI2j
-Gi3G8NhMK2LM1Mu8JrDHuNiC+D6kt5aHP/PxjZbhuctfTs9KMIhz6L6OFeSeNSeA
-fJTdzRsln/Xy3oWcTbH9ajHWntT8uK2cXI3Dipuv1trJlopveUnECVp7ZmlMyOO3
-XH3uGOnGBxshxHYby0bpJEZEPIoer3Qlei2goZ8dPaCbHJ7AkXhVa0Xx4IBdAYvl
-pe0e7tULBFglD/DZgNTdddZJNa6w3/92npo/+HweY9E4eMuYO1BAAbefwLJjVqEY
-UfIe1tlHkoT8D+avqWsgG5E9rvHQt3JnEqsSQTl9MqzFbgJ1q5BiMfFYs5YDDIXi
-movvGlvXzhmTf7CW2ZJPYo/js0IBvYJWLELmqGxqfRVw5S7EhCkMfaeoxaSO6T2/
-8XdKV9EU0i4Qrq7sL5OqdfHT1karrPC9588YmeVdqTARXdoofXQbb9Gx0xwZpafM
-gAqroAtZbRvdW5Qvz7E6Nt1pFWLs5AYXrBKPxRJKElG3H/7TfDUmF9+zw4SAAu8K
-i43pcK7Gg/XykTq40MfwzH8d
-=ZRn8
+iQJPBAEBCAA5FiEEaUawpWA2MZoK3wTdWsn6r/hCZc0FAmstDsMbFIAAAAAABAAO
+bWFudTIsMi41KzEuMTIsMCwzAAoJEFrJ+q/4QmXNHM0P+QFzO3G+ONjn9qBPp4En
+M6ROPDVkHoasLeQf6ETzHLhfOawZN/T8pZbIFwOmVvC/A2pUqJKdE9+5o73iBX32
+bIyBY4X2+0CDBdFHSm43OD/FY4F4AkdNZZubkSiwVSYoPESrEEOxPZnxACAXlvL6
+Fsg8dpKh6p+agvdU5Ck4mHz9LAUx9VPP3u0xGTmc0v+zvUPp0Y64yIXyXRsO2Z4L
+E/thHXvFMlFc5cDm980il/4Qs4a1pD+6IP7a4pWLKWaxLVGnjQg+essruq86UJD3
+UO6i006S48KIQwa1X14mTGta/To00ZVKSDjnNYpirAjV7kGQn6TgieV5qPVTpTgo
+K3JRExeYWn1i2uBjVNyjWJVBRdZi+LrvcvAaDXPdLYuKNgx6upTJlsqMhbWSQqaY
+gh2LMkwBXkI+7YMWWuf8M8D7997kDMQ01f5eGqjuR4Lm4p41Yupw0Bnj/t4v8RUS
+eYOxfhOcoxKNGDscvT3qSc0hzejbn4wMXfHSLLQO1F8fmWmi/29wLV6osb6Ccuew
+1wAuUZyQ+e+gi0NSV13o/SZPAqtfDTH/+IvMNcdngMJULAUTIif1UomRQVm+xD6K
+OTdW1/f3CO7m9rro3YAiMzrLC+kKtZ5eKT+2QxHlGa5mhuSxLS10aDBhu3IT4iUZ
+IFfudaoT6MSfoVpxBZtVoWT4
+=wqMi
 -----END PGP SIGNATURE-----

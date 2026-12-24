@@ -1,8 +1,8 @@
 Package: pacezy
-Version: 0.507
+Version: 0.591
 Architecture: amd64
 Maintainer: Digital Tango <66129216+elaverdiere@users.noreply.github.com>
-Installed-Size: 8928
+Installed-Size: 9008
 Section: utils
 Priority: optional
 Recommends: libnotify-bin, xdg-utils
@@ -10,8 +10,8 @@ Homepage: https://pacezy.net
 Description: Claude subscription usage and pace in the tray
  Pacezy shows the 7-day usage of a Claude subscription in the notification
  area, green when consumption runs behind an even pace and red when ahead.
-Filename: pool/main/p/pacezy/pacezy_0.507_amd64.deb
-Size: 2337452
-MD5sum: 6080590d6fa921074a729fd3d17ed1b3
-SHA1: e06a5dc01865164ef6a094deafde3036391577bf
-SHA256: ac5dca7d052fe3415f5216bf9e80d706ef23086e0fb37a9981cec97c57013df3
+Filename: pool/main/p/pacezy/pacezy_0.591_amd64.deb
+Size: 2362544
+MD5sum: 2035ee29cc863e2a62732d420aa68406
+SHA1: c3f20042484ca548ccfcd4645b6edb0d4315965e
+SHA256: d225f2c51ab11c2391bb0538d73040d009ce4d1b0f16bed510fc285661baea3c

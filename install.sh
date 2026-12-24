@@ -52,8 +52,30 @@ get() {
             *) curl -fsSL -o "$2" "$1" ;;
         esac
     else
-        wget -q -O "$2" "$1"
+        case "$1" in
+            https://*) wget_https "$1" "$2" ;;
+            *) wget -q -O "$2" "$1" ;;
+        esac
     fi
+}
+
+# wget would follow a redirect to plain http: each one is read and followed here.
+wget_https() {
+    address=$1
+    hops=0
+    while [ "$hops" -le 10 ]; do
+        if answer=$(wget -S --max-redirect=0 -O "$2" "$address" 2>&1); then
+            return 0
+        fi
+        next=$(printf '%s\n' "$answer" | sed -n 's/^ *[Ll]ocation: *\([^ ]*\).*$/\1/p' | head -n 1 | tr -d '\r')
+        case "$next" in
+            https://*) address=$next ;;
+            "") return 1 ;;
+            *) fail "$address leads to $next: refuses to leave https" ;;
+        esac
+        hops=$((hops + 1))
+    done
+    return 1
 }
 
 # The version is where <releases>/latest leads: <releases>/tag/<version>.
@@ -61,7 +83,11 @@ latest_version() {
     if has curl; then
         target=$(curl -fsS -o /dev/null -w '%{redirect_url}' "$RELEASES/latest") || target=""
     else
-        target=$(wget -S -O /dev/null "$RELEASES/latest" 2>&1 | sed -n 's/^.*[Ll]ocation: *\([^ ]*\).*$/\1/p' | head -n 1) || target=""
+        case "$RELEASES" in
+            https://*) set -- --max-redirect=0 ;;
+            *) set -- ;;
+        esac
+        target=$(wget -S "$@" -O /dev/null "$RELEASES/latest" 2>&1 | sed -n 's/^.*[Ll]ocation: *\([^ ]*\).*$/\1/p' | head -n 1) || target=""
     fi
     VERSION=$(printf '%s' "${target##*/}" | tr -d '\r')
     case "$VERSION" in
@@ -122,6 +148,21 @@ mac_folder() {
     fi
 }
 
+# The whole address of the program inside the app $1.
+mac_program() {
+    case "$1" in /*) ;; *) printf '%s/' "$PWD" ;; esac
+    printf '%s\n' "$1/Contents/MacOS/Pacezy"
+}
+
+# LINK is the command in a terminal, a link to that program; empty when something else has its place.
+mac_link() {
+    LINK=$HOME/.local/bin/pacezy
+    if [ -L "$LINK" ]; then
+        case "$(readlink "$LINK")" in */Pacezy.app/Contents/MacOS/Pacezy) ;; *) LINK="" ;; esac
+    elif [ -e "$LINK" ]; then LINK=""
+    fi
+}
+
 mac_quit() {
     for pid in $(pgrep -x Pacezy || true); do
         if [ "$(ps -o comm= -p "$pid" 2>/dev/null)" = "$1/Contents/MacOS/Pacezy" ]; then kill "$pid" || true; fi
@@ -139,10 +180,12 @@ mac_install() {
     fi
     mac_folder
     target=$FOLDER/Pacezy.app
+    mac_link
     if [ "$DRY" = 1 ]; then
         say "Would download $RELEASES/download/$VERSION/Pacezy-$VERSION.zip"
         say "Would check that Digital Tango (team $TEAM) signed the app"
         if [ -n "$APP" ]; then say "Would replace $target"; else say "Would put the app in $target"; fi
+        if [ -n "$LINK" ]; then say "Would link $LINK"; fi
         if [ "$OPEN" = 1 ]; then say "Would open Pacezy"; fi
         exit 0
     fi
@@ -164,11 +207,16 @@ mac_install() {
         fail "cannot write $target"
     fi
     if [ -n "$APP" ]; then rm -rf "$previous"; fi
+    if [ -n "$LINK" ]; then
+        # Without the link only the short name is missing: no reason to fail.
+        { mkdir -p "${LINK%/*}" && ln -sf "$(mac_program "$target")" "$LINK"; } 2>/dev/null || LINK=""
+    fi
     if [ "$OPEN" = 1 ]; then
         mac_quit "$target"
         open "$target" || say "Open Pacezy from your applications."
     fi
     say "Its icon is in the menu bar: click it, then choose \"Sign in with Claude\"."
+    if [ -n "$LINK" ]; then say "In a terminal: $LINK status"; fi
     say "pacezy $VERSION installed: $target"
 }
 
@@ -178,6 +226,7 @@ mac_uninstall() {
     if [ "$DRY" = 1 ]; then say "Would remove $APP"; exit 0; fi
     mac_quit "$APP"
     rm -rf "$APP" || fail "cannot remove $APP"
+    if [ "$(readlink "$HOME/.local/bin/pacezy")" = "$(mac_program "$APP")" ]; then rm -f "$HOME/.local/bin/pacezy"; fi
     say "Your settings stay in $HOME/Library/Preferences/com.digitaltango.pacezy.plist, and your sign-in in the Keychain."
     say "pacezy removed: $APP"
 }

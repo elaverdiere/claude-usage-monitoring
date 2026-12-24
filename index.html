@@ -367,14 +367,14 @@ flatpak install --user pacezy-*-x86_64.flatpak</pre>
         return "You could have used " + Math.round(expected) + "% by now and you are at " + usage + "%. " +
           (gap === 0 ? "Right on the pace." : "You have " + gap + (gap === 1 ? " point" : " points") + " in hand.");
       }
-      if (expected - usage >= -5) { return "Slightly ahead of an even pace, still within the 5 points allowed."; }
+      if (Math.round(expected - usage) >= -5) { return "Slightly ahead of an even pace, still within the 5 points allowed."; }
       var left = 7 - days * 100 / usage;
       return "An even pace would be at " + Math.round(expected) + "%. Keep going like this and you run out " +
         (left < 1 ? "just before" : left.toFixed(0) + (left < 1.5 ? " day" : " days") + " before") + " the week ends.";
     }
     function draw(days, usage) {
       var expected = days / 7 * 100, gap = Math.round(expected - usage), x = days * 48, y = 90 - usage * 0.84;
-      var margin = (gap > 0 ? "+" : gap < 0 ? "\u2212" : "") + Math.abs(gap) + "%", over = usage - expected > 5;
+      var margin = (gap > 0 ? "+" : gap < 0 ? "\u2212" : "") + Math.abs(gap) + "%", over = gap < -5;
       at("demo").classList.toggle("over", over);
       at("used-bar").style.width = at("panel-bar").style.width = usage + "%";
       at("even-mark").style.left = at("panel-mark").style.left = expected + "%";

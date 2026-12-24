@@ -31,8 +31,7 @@ To see each change before making it:
 ## Check the result
 
 The last line is `pacezy <version> installed: <path>` or `pacezy <version> already installed: <path>`.
-Verify on Linux with `pacezy --version`, which prints `Pacezy <version>`; after an installation in ~/.local, use the
-path of the last line.
+Verify with `pacezy --version`, which prints `Pacezy <version>`; "Read the usage" says where `pacezy` is.
 
 Exit codes:
 
@@ -40,6 +39,32 @@ Exit codes:
 - 1: failed, and nothing changed. The reason is on the error output.
 - 2: wrong option.
 - 3: system not supported.
+
+## Read the usage
+
+    pacezy status --json
+
+It prints one JSON object: the figures that the running Pacezy read last. It makes no request and shows no secret.
+
+- Linux: `pacezy`, or `~/.local/bin/pacezy`. With Flatpak: `flatpak run com.digitaltango.Pacezy status --json`
+- Mac: `~/.local/bin/pacezy` after the script, `pacezy` after Homebrew, and always
+  `/Applications/Pacezy.app/Contents/MacOS/Pacezy status --json` (or the folder where the app is).
+
+`agents` holds one entry per service:
+
+- `agent`: its name, such as `Claude`. `plan`: the subscription's name, absent when unknown.
+- `read_at`: when Pacezy read the figures, in UTC.
+- `stale`: `true` when the figures are old or could not be renewed: Pacezy is closed, offline, or its sign-in ended.
+- `windows`: the limits. Each one has:
+
+- `window`, `window_hours`: its length, such as `7 days`.
+- `used_percent`: the share of the limit used. `even_pace_percent`: what an even use would have reached now.
+- `margin_points`: even pace minus used. Positive: room left. Negative: the usage goes too fast.
+- `status`: `over_pace` (too fast), `on_pace`, `under_pace`, or `unknown` without a reset time.
+- `resets_at`: when the window starts again, in UTC.
+
+Exit codes: 0 done, 2 unknown option, 3 no reading yet (Pacezy must be open, and the person signed in).
+`pacezy status` prints the same as text; `pacezy --help` lists the commands.
 
 ## What the person does
 
